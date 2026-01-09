@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Temporal Dice Surprise - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h1 class="card-title">
+                    <i class="fas fa-dice timeline-icon past-icon"></i>
+                    Temporal Dice Surprise
+                    <i class="fas fa-dice timeline-icon future-icon"></i>
+                </h1>
+                <p class="card-text">Roll the cosmic dice to discover tasks from across the timeline! 🎲🕰️</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-dice-six"></i> Choose Your Timeline</h5>
+            </div>
+            <div class="card-body text-center">
+                <p class="mb-4">Select which timeline you want to explore and let the cosmic dice reveal your destiny!</p>
+                
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-warning">
+                            <div class="card-body">
+                                <i class="fas fa-history fa-3x past-icon mb-3"></i>
+                                <h5>Past Timeline</h5>
+                                <p class="small">Discover wisdom from yesterday's echoes</p>
+                                <button class="btn btn-past" onclick="rollDice('past')">
+                                    <i class="fas fa-dice"></i> Roll Past Dice
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-primary">
+                            <div class="card-body">
+                                <i class="fas fa-bolt fa-3x present-icon mb-3"></i>
+                                <h5>Present Timeline</h5>
+                                <p class="small">Harness the power of the current moment</p>
+                                <button class="btn btn-present" onclick="rollDice('present')">
+                                    <i class="fas fa-dice"></i> Roll Present Dice
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-info">
+                            <div class="card-body">
+                                <i class="fas fa-rocket fa-3x future-icon mb-3"></i>
+                                <h5>Future Timeline</h5>
+                                <p class="small">Shape tomorrow's possibilities</p>
+                                <button class="btn btn-future" onclick="rollDice('future')">
+                                    <i class="fas fa-dice"></i> Roll Future Dice
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dice Animation -->
+                <div id="diceAnimation" class="mb-4" style="display: none;">
+                    <div class="dice-container">
+                        <i id="diceIcon" class="fas fa-dice-one fa-4x text-primary dice-roll"></i>
+                    </div>
+                    <p class="mt-2">Rolling through the temporal dimensions... 🕰️</p>
+                </div>
+                
+                <!-- Result -->
+                <div id="taskResult" class="alert alert-success" style="display: none;">
+                    <h4><i class="fas fa-star"></i> Temporal Task Revealed!</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Timeline: <span id="resultTimeline"></span></h6>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Cosmic Roll: <span id="resultDice"></span></h6>
+                        </div>
+                    </div>
+                    <hr>
+                    <h5 id="resultTask" class="mb-3"></h5>
+                    <p id="resultMessage" class="text-muted mb-3"></p>
+                    <button class="btn btn-primary" onclick="addTaskToTimeline()">
+                        <i class="fas fa-plus"></i> Add to My Timeline
+                    </button>
+                    <button class="btn btn-outline-secondary ms-2" onclick="rollAgain()">
+                        <i class="fas fa-dice"></i> Roll Again
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Timeline Explanations -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6><i class="fas fa-info-circle"></i> Timeline Dice Meanings</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>🕰️ Past Timeline</h6>
+                        <ul class="small">
+                            <li>Reflection and learning tasks</li>
+                            <li>Memory documentation</li>
+                            <li>Wisdom from experience</li>
+                            <li>Healing and forgiveness</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>⚡ Present Timeline</h6>
+                        <ul class="small">
+                            <li>Mindful action tasks</li>
+                            <li>Current moment focus</li>
+                            <li>Immediate priorities</li>
+                            <li>Present awareness</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>🔮 Future Timeline</h6>
+                        <ul class="small">
+                            <li>Goal setting and planning</li>
+                            <li>Skill development</li>
+                            <li>Vision creation</li>
+                            <li>Tomorrow's preparation</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentTask = null;
+let lastTimeline = null;
+
+function rollDice(timeline) {
+    lastTimeline = timeline;
+    
+    // Show dice animation
+    document.getElementById('diceAnimation').style.display = 'block';
+    document.getElementById('taskResult').style.display = 'none';
+    
+    // Animate dice rolling
+    const diceIcon = document.getElementById('diceIcon');
+    const diceClasses = ['fa-dice-one', 'fa-dice-two', 'fa-dice-three', 'fa-dice-four', 'fa-dice-five', 'fa-dice-six'];
+    let rollCount = 0;
+    
+    const rollInterval = setInterval(() => {
+        diceIcon.className = `fas ${diceClasses[Math.floor(Math.random() * 6)]} fa-4x text-primary dice-roll`;
+        rollCount++;
+        
+        if (rollCount > 15) {
+            clearInterval(rollInterval);
+            // Make API call after animation
+            setTimeout(() => fetchTask(timeline), 500);
+        }
+    }, 100);
+}
+
+function fetchTask(timeline) {
+    fetch('/roll_timeline_dice', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ timeline_type: timeline })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.task) {
+            currentTask = data;
+            displayResult(data);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Temporal dice are unstable! Please try again.');
+        document.getElementById('diceAnimation').style.display = 'none';
+    });
+}
+
+function displayResult(data) {
+    // Update final dice
+    const diceClasses = ['fa-dice-one', 'fa-dice-two', 'fa-dice-three', 'fa-dice-four', 'fa-dice-five', 'fa-dice-six'];
+    document.getElementById('diceIcon').className = `fas ${diceClasses[data.dice - 1]} fa-4x text-primary`;
+    
+    // Show result
+    document.getElementById('resultTimeline').textContent = data.timeline_type;
+    document.getElementById('resultDice').textContent = data.dice;
+    document.getElementById('resultTask').textContent = data.task;
+    document.getElementById('resultMessage').textContent = data.message;
+    
+    // Hide animation and show result
+    setTimeout(() => {
+        document.getElementById('diceAnimation').style.display = 'none';
+        document.getElementById('taskResult').style.display = 'block';
+        document.getElementById('taskResult').scrollIntoView({ behavior: 'smooth' });
+    }, 1000);
+}
+
+function addTaskToTimeline() {
+    if (!currentTask) return;
+    
+    // Create a form and submit it
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/add_task';
+    
+    const titleInput = document.createElement('input');
+    titleInput.type = 'hidden';
+    titleInput.name = 'title';
+    titleInput.value = currentTask.task;
+    
+    const descInput = document.createElement('input');
+    descInput.type = 'hidden';
+    descInput.name = 'description';
+    descInput.value = `Timeline dice task from ${currentTask.timeline_type} timeline (Rolled: ${currentTask.dice})`;
+    
+    const timelineInput = document.createElement('input');
+    timelineInput.type = 'hidden';
+    timelineInput.name = 'timeline_type';
+    timelineInput.value = currentTask.timeline_type.toLowerCase();
+    
+    const priorityInput = document.createElement('input');
+    priorityInput.type = 'hidden';
+    priorityInput.name = 'priority';
+    priorityInput.value = 'medium';
+    
+    form.appendChild(titleInput);
+    form.appendChild(descInput);
+    form.appendChild(timelineInput);
+    form.appendChild(priorityInput);
+    
+    document.body.appendChild(form);
+    form.submit();
+}
+
+function rollAgain() {
+    if (lastTimeline) {
+        rollDice(lastTimeline);
+    }
+}
+</script>
+
+<style>
+.dice-roll {
+    animation: spin 0.1s linear;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.dice-container {
+    margin: 20px 0;
+}
+
+.btn-past {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    color: white;
+    border: none;
+}
+
+.btn-present {
+    background: linear-gradient(135deg, #ffc107, #e0a800);
+    color: white;
+    border: none;
+}
+
+.btn-future {
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    color: white;
+    border: none;
+}
+
+.btn-past:hover, .btn-present:hover, .btn-future:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+</style>
+{% endblock %}

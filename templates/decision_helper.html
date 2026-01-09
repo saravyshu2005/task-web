@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Timeline Decision Helper - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h1 class="card-title">
+                    <i class="fas fa-question-circle timeline-icon present-icon"></i>
+                    Timeline Decision Helper
+                    <i class="fas fa-balance-scale timeline-icon future-icon"></i>
+                </h1>
+                <p class="card-text">Let the cosmic forces guide your choices across all timelines! 🕰️⚖️</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-list"></i> Add Your Timeline Options</h5>
+            </div>
+            <div class="card-body">
+                <div id="optionsList" class="mb-3">
+                    <div class="input-group mb-2">
+                        <input type="text" class="form-control option-input" placeholder="Enter a choice from your timeline...">
+                        <button class="btn btn-outline-danger" onclick="removeOption(this)" style="display: none;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2 mb-3 flex-wrap">
+                    <button class="btn btn-outline-primary" onclick="addOption()">
+                        <i class="fas fa-plus"></i> Add Option
+                    </button>
+                    <button class="btn btn-primary" onclick="makeDecision()">
+                        <i class="fas fa-magic"></i> Let Timeline Decide!
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="clearOptions()">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                </div>
+                
+                <div id="decisionResult" class="alert alert-success" style="display: none;">
+                    <h5><i class="fas fa-star"></i> Timeline's Decision:</h5>
+                    <p id="decisionText" class="mb-0"></p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Example Scenarios -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6><i class="fas fa-lightbulb"></i> Timeline Decision Examples</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>🕰️ Past Reflection:</h6>
+                        <button class="btn btn-past btn-sm mb-2" onclick="loadExample(['Write about childhood', 'Reflect on past mistakes', 'Document family history', 'Forgive old grudges'])">Load Example</button>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>⚡ Present Action:</h6>
+                        <button class="btn btn-present btn-sm mb-2" onclick="loadExample(['Exercise for 30 minutes', 'Call a friend', 'Organize workspace', 'Practice meditation'])">Load Example</button>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>🔮 Future Planning:</h6>
+                        <button class="btn btn-future btn-sm mb-2" onclick="loadExample(['Learn new skill', 'Plan vacation', 'Set career goals', 'Save for future'])">Load Example</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- How Timeline Decisions Work -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6><i class="fas fa-info-circle"></i> How Timeline Decisions Work</h6>
+            </div>
+            <div class="card-body">
+                <ol class="small">
+                    <li><strong>Add Your Options:</strong> Enter at least 2 choices you're considering</li>
+                    <li><strong>Cosmic Selection:</strong> The timeline forces analyze all possibilities</li>
+                    <li><strong>Temporal Guidance:</strong> Receive a choice with cosmic reasoning</li>
+                    <li><strong>Timeline Impact:</strong> Your decision shapes your temporal destiny</li>
+                </ol>
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-clock"></i> <strong>Temporal Wisdom:</strong> Sometimes the best decisions come from letting go of control and trusting the flow of time!
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function addOption() {
+    const optionsList = document.getElementById('optionsList');
+    const newOption = document.createElement('div');
+    newOption.className = 'input-group mb-2';
+    newOption.innerHTML = `
+        <input type="text" class="form-control option-input" placeholder="Enter a choice from your timeline...">
+        <button class="btn btn-outline-danger" onclick="removeOption(this)">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    optionsList.appendChild(newOption);
+    newOption.querySelector('input').focus();
+}
+
+function removeOption(button) {
+    button.parentElement.remove();
+    updateRemoveButtons();
+}
+
+function clearOptions() {
+    const optionsList = document.getElementById('optionsList');
+    optionsList.innerHTML = `
+        <div class="input-group mb-2">
+            <input type="text" class="form-control option-input" placeholder="Enter a choice from your timeline...">
+            <button class="btn btn-outline-danger" onclick="removeOption(this)" style="display: none;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    `;
+    document.getElementById('decisionResult').style.display = 'none';
+}
+
+function loadExample(options) {
+    clearOptions();
+    const optionsList = document.getElementById('optionsList');
+    optionsList.innerHTML = '';
+    
+    options.forEach((option, index) => {
+        const optionDiv = document.createElement('div');
+        optionDiv.className = 'input-group mb-2';
+        optionDiv.innerHTML = `
+            <input type="text" class="form-control option-input" value="${option}">
+            <button class="btn btn-outline-danger" onclick="removeOption(this)" ${index === 0 ? 'style="display: none;"' : ''}>
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        optionsList.appendChild(optionDiv);
+    });
+    updateRemoveButtons();
+}
+
+function makeDecision() {
+    const inputs = document.querySelectorAll('.option-input');
+    const options = [];
+    
+    inputs.forEach(input => {
+        if (input.value.trim()) {
+            options.push(input.value.trim());
+        }
+    });
+    
+    if (options.length < 2) {
+        alert('Please add at least 2 options for the timeline to decide between!');
+        return;
+    }
+    
+    fetch('/make_decision', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ options: options })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.decision) {
+            document.getElementById('decisionText').innerHTML = `
+                <strong>"${data.decision}"</strong><br>
+                <small class="text-muted">${data.message}</small>
+            `;
+            document.getElementById('decisionResult').style.display = 'block';
+            
+            // Scroll to result
+            document.getElementById('decisionResult').scrollIntoView({ behavior: 'smooth' });
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Timeline forces are unstable! Please try again.');
+    });
+}
+
+function updateRemoveButtons() {
+    const inputs = document.querySelectorAll('.option-input');
+    inputs.forEach((input, index) => {
+        const removeBtn = input.nextElementSibling;
+        if (inputs.length > 1 && index > 0) {
+            removeBtn.style.display = 'block';
+        } else if (index === 0) {
+            removeBtn.style.display = 'none';
+        }
+    });
+}
+
+// Show remove button when there are multiple options
+document.addEventListener('input', function(e) {
+    if (e.target.classList.contains('option-input')) {
+        updateRemoveButtons();
+    }
+});
+</script>
+{% endblock %}

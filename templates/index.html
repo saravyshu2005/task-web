@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Welcome Section -->
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h1 class="card-title">
+                    <i class="fas fa-clock text-warning"></i>
+                    Welcome back, {{ username }}!
+                    <i class="fas fa-history text-info"></i>
+                </h1>
+                <p class="card-text">Your timeline journey continues - shape your productivity across time! ⏰</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Stats -->
+    <div class="col-md-3 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                <h5>Timeline Points</h5>
+                <h3 class="text-primary">{{ stats.score or 0 }}</h3>
+                {% if stats.double_points_active %}
+                <span class="badge bg-warning">✨ DOUBLE POINTS ACTIVE!</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-fire fa-2x text-danger mb-2"></i>
+                <h5>Solving Streak</h5>
+                <h3 class="text-primary">{{ stats.streak or 0 }} days</h3>
+                {% if stats.streak_protection %}
+                <span class="badge bg-info">🛡️ PROTECTED</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                <h5>Clues Solved</h5>
+                <h3 class="text-primary">{{ stats.total_completed or 0 }}</h3>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="progress-plant">
+                    {% set plant_level = stats.plant_level or 1 %}
+                    {% if plant_level == 1 %}
+                        <div class="plant-level">🌱</div>
+                    {% elif plant_level == 2 %}
+                        <div class="plant-level">🌿</div>
+                    {% elif plant_level == 3 %}
+                        <div class="plant-level">🌳</div>
+                    {% elif plant_level == 4 %}
+                        <div class="plant-level">🌲</div>
+                    {% else %}
+                        <div class="plant-level">🏛️</div>
+                    {% endif %}
+                    <h6>Progress Plant Level {{ plant_level }}</h6>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" style="width: {{ stats.plant_growth or 0 }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Timeline Balance -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-balance-scale"></i> Timeline Balance</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <i class="fas fa-history fa-2x text-info mb-2"></i>
+                        <h6>Past Timeline</h6>
+                        <h4>{{ stats.timeline_balance.past or 0 }}</h4>
+                        <span class="timeline-badge badge-past">⏮️ PAST</span>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                        <h6>Present Timeline</h6>
+                        <h4>{{ stats.timeline_balance.present or 0 }}</h4>
+                        <span class="timeline-badge badge-present">⏸️ PRESENT</span>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fas fa-rocket fa-2x text-success mb-2"></i>
+                        <h6>Future Timeline</h6>
+                        <h4>{{ stats.timeline_balance.future or 0 }}</h4>
+                        <span class="timeline-badge badge-future">⏭️ FUTURE</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Add Task Form -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-plus"></i> Add New Task</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_task') }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Task Title</label>
+                        <input type="text" class="form-control" id="title" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="2"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="timeline_type" class="form-label">Timeline Type</label>
+                            <select class="form-select" id="timeline_type" name="timeline_type">
+                                <option value="past">⏮️ Past Timeline</option>
+                                <option value="present" selected>⏸️ Present Timeline</option>
+                                <option value="future">⏭️ Future Timeline</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="priority" class="form-label">Priority</label>
+                            <select class="form-select" id="priority" name="priority">
+                                <option value="low">🔑 Low</option>
+                                <option value="medium" selected>🗝️ Medium</option>
+                                <option value="high">🏆 High</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="due_date" class="form-label">Due Date</label>
+                        <input type="date" class="form-control" id="due_date" name="due_date">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-plus"></i> Add Task
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-magic"></i> Puzzle Tools</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('ai_helper') }}" class="btn btn-mystery">
+                        <i class="fas fa-robot"></i> Get AI Puzzle Help
+                    </a>
+                    <a href="{{ url_for('growth_booster') }}" class="btn btn-adventure">
+                        <i class="fas fa-magic"></i> Spin Growth Booster!
+                    </a>
+                    <a href="{{ url_for('dice_surprise') }}" class="btn btn-puzzle">
+                        <i class="fas fa-dice"></i> Roll Room Dice
+                    </a>
+                    <a href="{{ url_for('decision_helper') }}" class="btn btn-primary">
+                        <i class="fas fa-question-circle"></i> Decision Helper
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Room Tasks -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-tasks"></i> Your Room Clues</h5>
+            </div>
+            <div class="card-body">
+                {% if tasks %}
+                    <!-- Room Tabs -->
+                    <ul class="nav nav-tabs mb-3" id="roomTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button">
+                                <i class="fas fa-list"></i> All Clues ({{ tasks|length }})
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="puzzle-tab" data-bs-toggle="tab" data-bs-target="#puzzle" type="button">
+                                <i class="fas fa-puzzle-piece"></i> Puzzle ({{ room_tasks.puzzle|length }})
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="mystery-tab" data-bs-toggle="tab" data-bs-target="#mystery" type="button">
+                                <i class="fas fa-search"></i> Mystery ({{ room_tasks.mystery|length }})
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="adventure-tab" data-bs-toggle="tab" data-bs-target="#adventure" type="button">
+                                <i class="fas fa-map"></i> Adventure ({{ room_tasks.adventure|length }})
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="roomTabContent">
+                        <!-- All Tasks -->
+                        <div class="tab-pane fade show active" id="all" role="tabpanel">
+                            <div class="row">
+                                {% for task in tasks %}
+                                <div class="col-md-6 mb-3">
+                                    {% include 'task_card.html' %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Puzzle Tasks -->
+                        <div class="tab-pane fade" id="puzzle" role="tabpanel">
+                            <div class="row">
+                                {% for task in room_tasks.puzzle %}
+                                <div class="col-md-6 mb-3">
+                                    {% include 'task_card.html' %}
+                                </div>
+                                {% endfor %}
+                                {% if not room_tasks.puzzle %}
+                                <div class="col-12 text-center py-4">
+                                    <i class="fas fa-puzzle-piece fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">No puzzle clues yet</h5>
+                                    <p class="text-muted">Add logic and brain teaser challenges</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Mystery Tasks -->
+                        <div class="tab-pane fade" id="mystery" role="tabpanel">
+                            <div class="row">
+                                {% for task in room_tasks.mystery %}
+                                <div class="col-md-6 mb-3">
+                                    {% include 'task_card.html' %}
+                                </div>
+                                {% endfor %}
+                                {% if not room_tasks.mystery %}
+                                <div class="col-12 text-center py-4">
+                                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">No mystery clues yet</h5>
+                                    <p class="text-muted">Add investigation and discovery tasks</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Adventure Tasks -->
+                        <div class="tab-pane fade" id="adventure" role="tabpanel">
+                            <div class="row">
+                                {% for task in room_tasks.adventure %}
+                                <div class="col-md-6 mb-3">
+                                    {% include 'task_card.html' %}
+                                </div>
+                                {% endfor %}
+                                {% if not room_tasks.adventure %}
+                                <div class="col-12 text-center py-4">
+                                    <i class="fas fa-map fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">No adventure clues yet</h5>
+                                    <p class="text-muted">Add exciting and creative challenges</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-key fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No clues yet!</h4>
+                        <p class="text-muted">Add your first clue to start your puzzle-solving journey!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

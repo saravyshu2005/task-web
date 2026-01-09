@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Growth Booster Spinner - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h1 class="card-title">
+                    <i class="fas fa-magic timeline-icon past-icon"></i>
+                    Growth Booster Spinner
+                    <i class="fas fa-magic timeline-icon future-icon"></i>
+                </h1>
+                <p class="card-text">Spin the temporal wheel to unlock rewards across all timelines! 🕰️✨</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header text-center">
+                <h5><i class="fas fa-spinner"></i> Temporal Reward Spinner</h5>
+            </div>
+            <div class="card-body text-center">
+                <p class="mb-4">The cosmic forces are ready to grant you temporal rewards! Click to spin the wheel of destiny.</p>
+                
+                <!-- Spinner Wheel -->
+                <div class="spinner-container">
+                    <div class="spinner-pointer"></div>
+                    <div id="spinnerWheel" class="spinner-wheel"></div>
+                </div>
+                
+                <div class="mt-4">
+                    <button id="spinButton" class="btn btn-primary btn-lg" onclick="spinWheel()">
+                        <i class="fas fa-magic"></i> Spin the Temporal Wheel!
+                    </button>
+                </div>
+                
+                <!-- Spin Result -->
+                <div id="spinResult" class="alert alert-success mt-4" style="display: none;">
+                    <h4><i class="fas fa-gift"></i> Temporal Reward Granted!</h4>
+                    <h5 id="rewardMessage" class="mb-3"></h5>
+                    <button class="btn btn-primary" onclick="spinAgain()">
+                        <i class="fas fa-redo"></i> Spin Again
+                    </button>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-primary ms-2">
+                        <i class="fas fa-home"></i> Return to Timeline
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Possible Rewards -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6><i class="fas fa-list"></i> Possible Temporal Rewards</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>⚡ Energy Rewards:</h6>
+                        <ul class="small">
+                            <li>+10 Temporal Energy Points</li>
+                            <li>+25 Timeline Convergence Points</li>
+                            <li>Double Points for Next Task</li>
+                            <li>Streak Protection Shield</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>🌱 Growth Rewards:</h6>
+                        <ul class="small">
+                            <li>Accelerated Tree Growth</li>
+                            <li>Chronos Blessing Boost</li>
+                            <li>Motivational Time Wisdom</li>
+                            <li>Ancient Temporal Quotes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- How It Works -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6><i class="fas fa-info-circle"></i> How the Temporal Spinner Works</h6>
+            </div>
+            <div class="card-body">
+                <ol class="small">
+                    <li><strong>Spin the Wheel:</strong> Click the button to activate the temporal forces</li>
+                    <li><strong>Cosmic Selection:</strong> The wheel spins through 8 different reward zones</li>
+                    <li><strong>Instant Rewards:</strong> Your reward is immediately applied to your timeline</li>
+                    <li><strong>Timeline Impact:</strong> Some rewards affect future task completions</li>
+                    <li><strong>Unlimited Spins:</strong> The temporal forces are always available to help you grow!</li>
+                </ol>
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-lightbulb"></i> <strong>Pro Tip:</strong> Use the Growth Booster when you need motivation or want to accelerate your timeline progress!
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let isSpinning = false;
+
+function spinWheel() {
+    if (isSpinning) return;
+    
+    isSpinning = true;
+    document.getElementById('spinButton').disabled = true;
+    document.getElementById('spinResult').style.display = 'none';
+    
+    // Generate random spin (multiple full rotations + random position)
+    const spins = Math.floor(Math.random() * 5) + 5; // 5-9 full rotations
+    const finalPosition = Math.floor(Math.random() * 360);
+    const totalRotation = (spins * 360) + finalPosition;
+    
+    // Apply spin animation
+    const wheel = document.getElementById('spinnerWheel');
+    wheel.style.transform = `rotate(${totalRotation}deg)`;
+    
+    // Wait for animation to complete, then make API call
+    setTimeout(() => {
+        fetch('/spin_booster', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.message) {
+                displayReward(data);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Temporal forces are unstable! Please try again.');
+        })
+        .finally(() => {
+            isSpinning = false;
+            document.getElementById('spinButton').disabled = false;
+        });
+    }, 3000);
+}
+
+function displayReward(data) {
+    document.getElementById('rewardMessage').innerHTML = data.message;
+    document.getElementById('spinResult').style.display = 'block';
+    document.getElementById('spinResult').scrollIntoView({ behavior: 'smooth' });
+    
+    // Add some visual effects based on reward type
+    const resultDiv = document.getElementById('spinResult');
+    if (data.reward_type === 'points') {
+        resultDiv.className = 'alert alert-warning mt-4';
+    } else if (data.reward_type === 'plant_growth') {
+        resultDiv.className = 'alert alert-success mt-4';
+    } else if (data.reward_type === 'double_points') {
+        resultDiv.className = 'alert alert-info mt-4';
+    } else {
+        resultDiv.className = 'alert alert-primary mt-4';
+    }
+}
+
+function spinAgain() {
+    document.getElementById('spinResult').style.display = 'none';
+    // Reset wheel position for next spin
+    const wheel = document.getElementById('spinnerWheel');
+    wheel.style.transition = 'none';
+    wheel.style.transform = 'rotate(0deg)';
+    setTimeout(() => {
+        wheel.style.transition = 'transform 3s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+    }, 100);
+}
+</script>
+{% endblock %}

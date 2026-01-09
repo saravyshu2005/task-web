@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Monthly Plan - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h1 class="card-title">
+                    <i class="fas fa-calendar-alt text-info"></i>
+                    Monthly Timeline Plan
+                    <i class="fas fa-clock text-warning"></i>
+                </h1>
+                <p class="card-text">Organize your productivity journey by month across all timeline periods! 📅⏰</p>
+            </div>
+        </div>
+    </div>
+    
+    {% if monthly_tasks %}
+        {% for month, timeline_data in monthly_tasks.items() %}
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4>
+                        <i class="fas fa-calendar"></i>
+                        {{ month | replace('-', ' ') | title }}
+                        {% set total_tasks = timeline_data.past|length + timeline_data.present|length + timeline_data.future|length %}
+                        <span class="badge bg-primary ms-2">{{ total_tasks }} timeline tasks</span>
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Timeline Tabs for this month -->
+                    <ul class="nav nav-tabs mb-3" id="month-{{ month }}-tabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="all-{{ month }}-tab" data-bs-toggle="tab" data-bs-target="#all-{{ month }}" type="button">
+                                <i class="fas fa-list"></i> All ({{ total_tasks }})
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="past-{{ month }}-tab" data-bs-toggle="tab" data-bs-target="#past-{{ month }}" type="button">
+                                <i class="fas fa-history"></i> Past ({{ timeline_data.past|length }})
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="present-{{ month }}-tab" data-bs-toggle="tab" data-bs-target="#present-{{ month }}" type="button">
+                                <i class="fas fa-clock"></i> Present ({{ timeline_data.present|length }})
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="future-{{ month }}-tab" data-bs-toggle="tab" data-bs-target="#future-{{ month }}" type="button">
+                                <i class="fas fa-rocket"></i> Future ({{ timeline_data.future|length }})
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="month-{{ month }}-content">
+                        <!-- All Tasks for this month -->
+                        <div class="tab-pane fade show active" id="all-{{ month }}" role="tabpanel">
+                            <div class="row">
+                                {% for timeline_type in ['past', 'present', 'future'] %}
+                                    {% for task in timeline_data[timeline_type] %}
+                                    <div class="col-md-6 col-lg-4 mb-3">
+                                        {% include 'task_card.html' %}
+                                    </div>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Past Tasks for this month -->
+                        <div class="tab-pane fade" id="past-{{ month }}" role="tabpanel">
+                            <div class="row">
+                                {% for task in timeline_data.past %}
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    {% include 'task_card.html' %}
+                                </div>
+                                {% endfor %}
+                                {% if not timeline_data.past %}
+                                <div class="col-12 text-center py-4">
+                                    <i class="fas fa-history fa-3x text-info mb-3"></i>
+                                    <h5 class="text-muted">No past timeline tasks for {{ month | replace('-', ' ') | title }}</h5>
+                                    <p class="text-muted">Add catch-up and review tasks for this month</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Present Tasks for this month -->
+                        <div class="tab-pane fade" id="present-{{ month }}" role="tabpanel">
+                            <div class="row">
+                                {% for task in timeline_data.present %}
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    {% include 'task_card.html' %}
+                                </div>
+                                {% endfor %}
+                                {% if not timeline_data.present %}
+                                <div class="col-12 text-center py-4">
+                                    <i class="fas fa-clock fa-3x text-warning mb-3"></i>
+                                    <h5 class="text-muted">No present timeline tasks for {{ month | replace('-', ' ') | title }}</h5>
+                                    <p class="text-muted">Add current priorities and daily tasks for this month</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Future Tasks for this month -->
+                        <div class="tab-pane fade" id="future-{{ month }}" role="tabpanel">
+                            <div class="row">
+                                {% for task in timeline_data.future %}
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    {% include 'task_card.html' %}
+                                </div>
+                                {% endfor %}
+                                {% if not timeline_data.future %}
+                                <div class="col-12 text-center py-4">
+                                    <i class="fas fa-rocket fa-3x text-success mb-3"></i>
+                                    <h5 class="text-muted">No future timeline tasks for {{ month | replace('-', ' ') | title }}</h5>
+                                    <p class="text-muted">Add planning and preparation tasks for this month</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No scheduled timeline tasks yet!</h4>
+                    <p class="text-muted">Add tasks with due dates to see your monthly timeline plan.</p>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Your First Task
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    
+    <!-- Monthly Planning Tips -->
+    <div class="col-12 mt-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-lightbulb"></i> Timeline Planning Wisdom</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>🧩 Puzzle Room Planning:</h6>
+                        <ul class="small">
+                            <li>Schedule regular brain teaser sessions</li>
+                            <li>Set aside time for logic challenges</li>
+                            <li>Plan pattern recognition practice</li>
+                            <li>Create cipher-solving rituals</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>🔍 Mystery Room Planning:</h6>
+                        <ul class="small">
+                            <li>Block time for research and investigation</li>
+                            <li>Schedule discovery activities</li>
+                            <li>Plan exploration adventures</li>
+                            <li>Set learning and curiosity goals</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>🗺️ Adventure Room Planning:</h6>
+                        <ul class="small">
+                            <li>Set monthly adventure goals</li>
+                            <li>Plan creative challenge activities</li>
+                            <li>Schedule exciting new experiences</li>
+                            <li>Block time for ambitious projects</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-key"></i> <strong>Room Balance:</strong> Aim for a balanced distribution of clues across all three room types each month for optimal puzzle-solving growth!
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

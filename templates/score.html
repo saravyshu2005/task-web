@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}Temporal Score & Achievements - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h1 class="card-title">
+                    <i class="fas fa-trophy timeline-icon past-icon"></i>
+                    Temporal Achievements
+                    <i class="fas fa-medal timeline-icon future-icon"></i>
+                </h1>
+                <p class="card-text">Track your journey across all timelines and celebrate your temporal victories! 🏆🕰️</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center border-warning">
+                <div class="card-body">
+                    <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                    <h2 class="text-warning">{{ stats.score or 0 }}</h2>
+                    <h5>Temporal Energy</h5>
+                    <p class="small text-muted">+10-15 energy per completed task</p>
+                    {% if stats.double_points_active %}
+                    <span class="badge bg-warning">✨ DOUBLE POINTS ACTIVE!</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-center border-danger">
+                <div class="card-body">
+                    <i class="fas fa-fire fa-3x text-danger mb-3"></i>
+                    <h2 class="text-danger">{{ stats.streak or 0 }}</h2>
+                    <h5>Timeline Streak</h5>
+                    <p class="small text-muted">Consecutive days across timelines</p>
+                    {% if stats.streak_protection %}
+                    <span class="badge bg-info">🛡️ PROTECTED</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-center border-success">
+                <div class="card-body">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <h2 class="text-success">{{ stats.total_completed or 0 }}</h2>
+                    <h5>Tasks Completed</h5>
+                    <p class="small text-muted">Total temporal achievements</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-center border-info">
+                <div class="card-body">
+                    {% set tree_level = stats.plant_level or 1 %}
+                    {% if tree_level == 1 %}
+                        <div class="fa-3x mb-3">🌱</div>
+                    {% elif tree_level == 2 %}
+                        <div class="fa-3x mb-3">🌿</div>
+                    {% elif tree_level == 3 %}
+                        <div class="fa-3x mb-3">🌳</div>
+                    {% elif tree_level == 4 %}
+                        <div class="fa-3x mb-3">🌲</div>
+                    {% else %}
+                        <div class="fa-3x mb-3">🏛️</div>
+                    {% endif %}
+                    <h2 class="text-info">Level {{ tree_level }}</h2>
+                    <h5>Timeline Tree</h5>
+                    <div class="progress mt-2">
+                        <div class="progress-bar bg-success" style="width: {{ stats.plant_growth or 0 }}%"></div>
+                    </div>
+                    <p class="small text-muted mt-1">{{ stats.plant_growth or 0 }}/100 to next level</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Timeline Balance -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-balance-scale"></i> Timeline Balance Mastery</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <i class="fas fa-history fa-3x past-icon mb-3"></i>
+                            <h4>{{ stats.timeline_balance.past or 0 }}</h4>
+                            <h6>Past Wisdom Tasks</h6>
+                            <div class="progress">
+                                <div class="progress-bar" style="background: var(--past-gold); width: {{ ((stats.timeline_balance.past or 0) / 20 * 100) | round }}%"></div>
+                            </div>
+                            <small class="text-muted">{{ stats.timeline_balance.past or 0 }}/20 for mastery</small>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fas fa-bolt fa-3x present-icon mb-3"></i>
+                            <h4>{{ stats.timeline_balance.present or 0 }}</h4>
+                            <h6>Present Power Tasks</h6>
+                            <div class="progress">
+                                <div class="progress-bar" style="background: var(--present-blue); width: {{ ((stats.timeline_balance.present or 0) / 20 * 100) | round }}%"></div>
+                            </div>
+                            <small class="text-muted">{{ stats.timeline_balance.present or 0 }}/20 for mastery</small>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fas fa-rocket fa-3x future-icon mb-3"></i>
+                            <h4>{{ stats.timeline_balance.future or 0 }}</h4>
+                            <h6>Future Vision Tasks</h6>
+                            <div class="progress">
+                                <div class="progress-bar" style="background: var(--future-purple); width: {{ ((stats.timeline_balance.future or 0) / 20 * 100) | round }}%"></div>
+                            </div>
+                            <small class="text-muted">{{ stats.timeline_balance.future or 0 }}/20 for mastery</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Achievement Badges -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-medal"></i> Temporal Achievement Badges</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- First Task Badge -->
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center">
+                                {% if 'first_task' in stats.achievements %}
+                                    <i class="fas fa-certificate fa-2x text-success"></i>
+                                    <h6 class="mt-2 text-success">First Timeline Step</h6>
+                                    <small class="text-success">Completed your first temporal task!</small>
+                                {% else %}
+                                    <i class="fas fa-certificate fa-2x text-muted"></i>
+                                    <h6 class="mt-2 text-muted">First Timeline Step</h6>
+                                    <small class="text-muted">Complete your first task</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Streak Badge -->
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center">
+                                {% if 'week_streak' in stats.achievements %}
+                                    <i class="fas fa-fire fa-2x text-danger"></i>
+                                    <h6 class="mt-2 text-danger">Temporal Consistency</h6>
+                                    <small class="text-danger">7+ day timeline streak!</small>
+                                {% else %}
+                                    <i class="fas fa-fire fa-2x text-muted"></i>
+                                    <h6 class="mt-2 text-muted">Temporal Consistency</h6>
+                                    <small class="text-muted">Maintain a 7-day streak</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Score Badge -->
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center">
+                                {% if 'century_score' in stats.achievements %}
+                                    <i class="fas fa-trophy fa-2x text-warning"></i>
+                                    <h6 class="mt-2 text-warning">Energy Master</h6>
+                                    <small class="text-warning">100+ temporal energy!</small>
+                                {% else %}
+                                    <i class="fas fa-trophy fa-2x text-muted"></i>
+                                    <h6 class="mt-2 text-muted">Energy Master</h6>
+                                    <small class="text-muted">Reach 100 energy points</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Timeline Master Badge -->
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center">
+                                {% if 'timeline_master' in stats.achievements %}
+                                    <i class="fas fa-crown fa-2x text-info"></i>
+                                    <h6 class="mt-2 text-info">Timeline Master</h6>
+                                    <small class="text-info">Balanced all timelines!</small>
+                                {% else %}
+                                    <i class="fas fa-crown fa-2x text-muted"></i>
+                                    <h6 class="mt-2 text-muted">Timeline Master</h6>
+                                    <small class="text-muted">Complete 5+ tasks in each timeline</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Progress Charts -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="fas fa-chart-line"></i> Temporal Progress</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Tasks Completed</span>
+                            <span>{{ stats.total_completed or 0 }}/100</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" style="width: {{ ((stats.total_completed or 0) / 100 * 100) | round }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Temporal Energy</span>
+                            <span>{{ stats.score or 0 }}/1000</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-warning" style="width: {{ ((stats.score or 0) / 1000 * 100) | round }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Timeline Tree Growth</span>
+                            <span>{{ stats.plant_growth or 0 }}/100</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" style="width: {{ stats.plant_growth or 0 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="fas fa-target"></i> Next Temporal Goals</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% if 'first_task' not in stats.achievements %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Complete your first temporal task
+                            <span class="badge bg-primary rounded-pill">+15 energy</span>
+                        </li>
+                        {% endif %}
+                        
+                        {% if 'week_streak' not in stats.achievements %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Build a 7-day timeline streak
+                            <span class="badge bg-danger rounded-pill">🔥 Badge</span>
+                        </li>
+                        {% endif %}
+                        
+                        {% if 'century_score' not in stats.achievements %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Reach 100 temporal energy
+                            <span class="badge bg-warning rounded-pill">🏆 Badge</span>
+                        </li>
+                        {% endif %}
+                        
+                        {% if 'timeline_master' not in stats.achievements %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Master all three timelines
+                            <span class="badge bg-info rounded-pill">👑 Crown</span>
+                        </li>
+                        {% endif %}
+                        
+                        {% if stats.achievements|length >= 4 %}
+                        <li class="list-group-item text-center">
+                            <i class="fas fa-star text-warning"></i>
+                            <strong>You are a true Timeline Master! The cosmos celebrates your achievements!</strong>
+                            <i class="fas fa-star text-warning"></i>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Motivational Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <h5><i class="fas fa-clock text-warning"></i> Keep Shaping Your Timeline! <i class="fas fa-magic text-warning"></i></h5>
+                    <p class="mb-3">
+                        {% if stats.total_completed and stats.total_completed > 0 %}
+                            You've completed {{ stats.total_completed }} temporal tasks and earned {{ stats.score or 0 }} energy! 
+                            {% if stats.streak and stats.streak > 0 %}
+                                Your {{ stats.streak }}-day streak shows true temporal mastery!
+                            {% endif %}
+                        {% else %}
+                            Ready to begin your temporal journey? Complete your first task to start earning energy and growing your timeline tree!
+                        {% endif %}
+                    </p>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Timeline Tasks
+                    </a>
+                    <a href="{{ url_for('growth_booster') }}" class="btn btn-future ms-2">
+                        <i class="fas fa-magic"></i> Spin Growth Booster
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Register - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="row min-vh-100 align-items-center">
+    <div class="col-lg-6 mb-4">
+        <!-- Title and Tagline Section -->
+        <div class="text-center text-lg-start">
+            <div class="mb-4">
+                <i class="fas fa-door-open fa-5x room-icon adventure-icon mb-4"></i>
+                <h1 class="display-4 fw-bold mb-3">
+                    Join <span class="text-primary">TaskFlow</span>
+                </h1>
+                <h3 class="text-muted mb-4">Begin Your Timeline Journey</h3>
+                <p class="lead mb-4">
+                    Create your account and unlock the power of timeline-based productivity management.
+                </p>
+            </div>
+            
+            <!-- TaskFlow Powers Preview -->
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-center mb-3"><i class="fas fa-star text-warning"></i> Your TaskFlow Powers</h6>
+                    <div class="row">
+                        <div class="col-6">
+                            <ul class="list-unstyled small">
+                                <li><i class="fas fa-check text-success"></i> AI Timeline Assistant</li>
+                                <li><i class="fas fa-check text-success"></i> Growth Booster Spinner</li>
+                                <li><i class="fas fa-check text-success"></i> Progress Plant Growth</li>
+                                <li><i class="fas fa-check text-success"></i> Timeline Dice Surprises</li>
+                            </ul>
+                        </div>
+                        <div class="col-6">
+                            <ul class="list-unstyled small">
+                                <li><i class="fas fa-check text-success"></i> Timeline Balance Tracking</li>
+                                <li><i class="fas fa-check text-success"></i> Streak Protection</li>
+                                <li><i class="fas fa-check text-success"></i> Double Points Multipliers</li>
+                                <li><i class="fas fa-check text-success"></i> Achievement Unlocks</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="text-center mt-3">
+                        <span class="me-2">⏮️</span>
+                        <span class="me-2">⏸️</span>
+                        <span>⏭️</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <p class="small text-muted">
+                    <i class="fas fa-magic"></i> AI-powered hints • 
+                    <i class="fas fa-trophy"></i> Achievement system • 
+                    <i class="fas fa-seedling"></i> Progress tracking
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <!-- Registration Form Section -->
+        <div class="card shadow-lg border-0">
+            <div class="card-body p-5">
+                <div class="lock-decoration">
+                    <i class="fas fa-key"></i>
+                </div>
+                
+                <div class="text-center mb-4">
+                    <h2 class="h3 mb-3">Create Your Account</h2>
+                    <p class="text-muted">Start your timeline journey today ⏰</p>
+                </div>
+                
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-user"></i> Choose Your Username
+                        </label>
+                        <input type="text" class="form-control form-control-lg" id="username" name="username" required>
+                        <div class="form-text">This will be your identity in TaskFlow</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        <input type="email" class="form-control form-control-lg" id="email" name="email" required>
+                        <div class="form-text">We'll use this for account recovery</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> Create Password
+                        </label>
+                        <input type="password" class="form-control form-control-lg" id="password" name="password" required>
+                        <div class="form-text">Keep it secure!</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mb-4">
+                        <i class="fas fa-rocket"></i> Create Account
+                    </button>
+                </form>
+                
+                <div class="text-center">
+                    <p class="mb-0">Already have an account?</p>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-door-open"></i> Login Here
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.min-vh-100 {
+    min-height: calc(100vh - 120px);
+}
+
+@media (max-width: 991.98px) {
+    .display-4 {
+        font-size: 2.5rem;
+    }
+    
+    .lead {
+        font-size: 1.1rem;
+    }
+}
+</style>
+{% endblock %}

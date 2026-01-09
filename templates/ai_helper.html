@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}AI Helper - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h1 class="card-title">
+                    <i class="fas fa-robot timeline-icon present-icon"></i>
+                    AI Time Travel Guide
+                    <i class="fas fa-brain timeline-icon future-icon"></i>
+                </h1>
+                <p class="card-text">Your wise companion across past, present, and future adventures! 🕰️🤖</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-comments"></i> Time Travel Conversation</h5>
+            </div>
+            <div class="card-body">
+                <div id="chatMessages" class="mb-3" style="height: 400px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 12px; padding: 20px; background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(74, 144, 226, 0.1), rgba(138, 43, 226, 0.1));">
+                    <div class="alert alert-info">
+                        <i class="fas fa-robot"></i> <strong>Temporal AI:</strong> Greetings, time traveler! 🕰️ I'm your temporal AI assistant. Ready to shape your timeline? Ask me about past reflections, present actions, or future planning!
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <input type="text" id="messageInput" class="form-control" placeholder="Ask about your time travel journey...">
+                    <button class="btn btn-primary" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i> Send
+                    </button>
+                </div>
+                
+                <div class="mt-3">
+                    <h6>Quick Time Travel Questions:</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-past btn-sm" onclick="quickMessage('I need past wisdom')">Past Wisdom</button>
+                        <button class="btn btn-present btn-sm" onclick="quickMessage('Help me focus on present')">Present Focus</button>
+                        <button class="btn btn-future btn-sm" onclick="quickMessage('I want to plan my future')">Future Planning</button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="quickMessage('I feel stuck in my time travel')">Feeling Stuck</button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="quickMessage('Give me motivation')">Need Motivation</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Timeline Guidance -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6><i class="fas fa-compass"></i> Temporal Guidance</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="text-center mb-3">
+                            <i class="fas fa-history fa-2x past-icon mb-2"></i>
+                            <h6>🕰️ Past Timeline</h6>
+                            <p class="small">Reflect on lessons learned, document memories, and gain wisdom from yesterday's experiences.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center mb-3">
+                            <i class="fas fa-bolt fa-2x present-icon mb-2"></i>
+                            <h6>⚡ Present Timeline</h6>
+                            <p class="small">Take mindful action, focus on current priorities, and harness the power of now.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center mb-3">
+                            <i class="fas fa-rocket fa-2x future-icon mb-2"></i>
+                            <h6>🔮 Future Timeline</h6>
+                            <p class="small">Set goals, plan ahead, and take steps today to shape tomorrow's possibilities.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AI Capabilities -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6><i class="fas fa-magic"></i> What I Can Help With</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>🤖 AI Assistance:</h6>
+                        <ul class="small">
+                            <li>Timeline-specific task suggestions</li>
+                            <li>Productivity and motivation advice</li>
+                            <li>Help with temporal blocks</li>
+                            <li>Guidance on timeline balance</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>💬 Try Asking:</h6>
+                        <ul class="small">
+                            <li>"I need tasks for reflecting on the past"</li>
+                            <li>"How can I be more present-focused?"</li>
+                            <li>"Help me plan for the future"</li>
+                            <li>"I'm stuck, what should I do?"</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message to chat
+    addMessageToChat('You', message, 'user');
+    input.value = '';
+    
+    // Send to AI
+    fetch('/ai_chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message: message })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.response) {
+            addMessageToChat('Temporal AI', data.response, 'ai');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        addMessageToChat('Temporal AI', 'The temporal connection is unstable. Please try again!', 'ai');
+    });
+}
+
+function quickMessage(message) {
+    document.getElementById('messageInput').value = message;
+    sendMessage();
+}
+
+function addMessageToChat(sender, message, type) {
+    const chatMessages = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    
+    if (type === 'user') {
+        messageDiv.className = 'alert alert-primary';
+        messageDiv.innerHTML = `<i class="fas fa-user"></i> <strong>${sender}:</strong> ${message}`;
+    } else {
+        messageDiv.className = 'alert alert-info';
+        messageDiv.innerHTML = `<i class="fas fa-robot"></i> <strong>${sender}:</strong> ${message.replace(/\n/g, '<br>')}`;
+    }
+    
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Allow Enter key to send message
+document.getElementById('messageInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        sendMessage();
+    }
+});
+</script>
+{% endblock %}
